@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stcms-app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./.env:/var/www/html/.env:ro
+      # Mount public folder as volume for persistence
+      # Use named volume for production (recommended)
+      - stcms-public:/var/www/html/public
+      # Or use bind mount for development (uncomment if needed):
+      # - ./public:/var/www/html/public
+    environment:
+      - APACHE_DOCUMENT_ROOT=/var/www/html/public
+    restart: unless-stopped
+    networks:
+      - stcms-network
+
+volumes:
+  # Named volume for public folder (persists data)
+  stcms-public:
+
+networks:
+  stcms-network:
+    driver: bridge
